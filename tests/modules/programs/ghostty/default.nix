@@ -7,4 +7,5 @@
 }
 // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   ghostty-systemd-service = ./systemd-service.nix;
+  ghostty-systemd-service-fork = ./systemd-service-fork.nix;
 }
