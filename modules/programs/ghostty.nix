@@ -119,6 +119,18 @@ in
               default = pkgs.stdenv.hostPlatform.isLinux;
               defaultText = lib.literalMD "`true` on Linux, `false` otherwise";
             };
+
+            unit = lib.mkOption {
+              type = lib.types.str;
+              default = "app-com.mitchellh.ghostty.service";
+              example = "app-io.github.dr460nf1r3.qhostty.service";
+              description = ''
+                Name of the systemd user unit shipped by
+                {option}`programs.ghostty.package` in `share/systemd/user`.
+                Forks that ship a differently named unit, such as qhostty,
+                must set this.
+              '';
+            };
           };
         };
         default = { };
@@ -158,7 +170,7 @@ in
           let
             validate =
               file:
-              lib.mkIf (cfg.package != null)
+              lib.mkIf (cfg.package != null && cfg.package.meta ? mainProgram)
                 "${lib.getExe cfg.package} +validate-config --config-file=${config.xdg.configHome}/ghostty/${file}";
           in
           lib.mkMerge [
@@ -223,10 +235,10 @@ in
           }
         ];
 
-        xdg.configFile."systemd/user/app-com.mitchellh.ghostty.service".source =
-          "${cfg.package}/share/systemd/user/app-com.mitchellh.ghostty.service";
+        xdg.configFile."systemd/user/${cfg.systemd.unit}".source =
+          "${cfg.package}/share/systemd/user/${cfg.systemd.unit}";
 
-        xdg.configFile."systemd/user/app-com.mitchellh.ghostty.service.d/overrides.conf".text = ''
+        xdg.configFile."systemd/user/${cfg.systemd.unit}.d/overrides.conf".text = ''
           [Unit]
           X-SwitchMethod=keep-old
           X-Reload-Triggers=${
